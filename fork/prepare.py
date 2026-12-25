@@ -59,9 +59,12 @@ def generated_files(config):
             r"(?ms)^\[workspace\]\n.*?(?=^\[|\Z)", replacement, root_manifest, count=1
         ),
     )
+    source = "The Rust source is unchanged."
+    if "backport" in config:
+        source = f'This release includes [a backport]({repository}/commit/{config["backport"]}).'
     notice = (
         f"Stackpulse fork of [mstange/samply](https://github.com/mstange/samply) at `{revision}`.\n"
-        "The Rust source and API names are unchanged. The registry names use the `-stackpulse` suffix.\n"
+        f"{source} The API names are unchanged. The registry names use the `-stackpulse` suffix.\n"
         f"See [fork maintenance]({repository}/blob/main/FORK.md).\n\n---\n\n"
     )
     yield (
@@ -120,8 +123,17 @@ def generated_files(config):
             yield path, upstream_file(revision, path if exists else license_name)
 
 
+def check_source(config):
+    revision = config.get("backport", config["upstream"])
+    subprocess.run(
+        ["git", "diff", "--exit-code", revision, "--", "*.rs"], cwd=ROOT, check=True
+    )
+
+
 def prepare(check=False):
     config = tomllib.loads((ROOT / "fork/config.toml").read_text())
+    if check:
+        check_source(config)
     expected = dict(generated_files(config))
     for name, content in expected.items():
         path = ROOT / name

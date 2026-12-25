@@ -31,10 +31,7 @@ jobs:
       - name: Install Rust
         run: rustup update stable
       - name: Check fork metadata and source
-        run: |
-          python3 fork/prepare.py --check
-          upstream=$(python3 -c 'import tomllib; print(tomllib.load(open("fork/config.toml", "rb"))["upstream"])')
-          git diff --exit-code "$upstream" -- '*.rs'
+        run: python3 fork/prepare.py --check
       - name: Check default features
         run: cargo check --workspace --locked
       - name: Run upstream tests

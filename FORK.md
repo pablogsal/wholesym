@@ -1,7 +1,10 @@
 # Wholesym fork maintenance
 
 This repository publishes five symbol libraries from `mstange/samply`.
-The Rust source, library names, and APIs remain unchanged.
+The library names and APIs remain unchanged.
+The Rust source must match the pinned upstream revision or the exact backport
+commit in `fork/config.toml`. Version 0.1.1 includes the ELF PLT fix from
+[mstange/samply#912](https://github.com/mstange/samply/pull/912).
 The registry names use the `-stackpulse` suffix.
 The repository retains the upstream history and fixtures.
 
@@ -21,7 +24,7 @@ The manifests identify the metadata changes.
 
 ```toml
 [dependencies]
-wholesym = { package = "wholesym-stackpulse", version = "0.1.0", features = ["api"] }
+wholesym = { package = "wholesym-stackpulse", version = "0.1.1", features = ["api"] }
 ```
 
 This alias keeps Rust imports such as `use wholesym::SymbolManager` unchanged.
@@ -39,6 +42,8 @@ python3 fork/update.py <upstream-revision> <new-fork-version>
 The command creates a branch, merges upstream, and regenerates the package metadata.
 It resolves conflicts in generated manifests and keeps the fork workflow.
 It stops on source conflicts or new path dependencies that need another fork.
+The next sync removes the backport pin when the Rust files match upstream.
+Use a merge commit for a backport release so the pinned commit stays in the history.
 It stages the result for review. It does not commit, push, or publish.
 
 Run these checks before the commit:
