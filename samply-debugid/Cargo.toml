@@ -1,7 +1,7 @@
 # Modified for the Stackpulse fork: package metadata and dependency aliases.
 [package]
 name = "samply-debugid-stackpulse"
-version = "0.1.0"
+version = "0.1.1"
 authors = ["Markus Stange <mstange.moz@gmail.com>"]
 license = "MIT OR Apache-2.0"
 edition = "2021"

@@ -1,7 +1,7 @@
 # Modified for the Stackpulse fork: package metadata and dependency aliases.
 [package]
 name = "samply-api-stackpulse"
-version = "0.1.0"
+version = "0.1.1"
 authors = ["Markus Stange <mstange.moz@gmail.com>"]
 license = "MIT OR Apache-2.0"
 edition = "2021"
@@ -15,8 +15,8 @@ default = []
 send_futures = ["samply-symbols/send_futures"]
 
 [dependencies]
-samply-debugid = { package = "samply-debugid-stackpulse", version = "=0.1.0", path = "../samply-debugid" }
-samply-symbols = { package = "samply-symbols-stackpulse", version = "=0.1.0", path = "../samply-symbols" }
+samply-debugid = { package = "samply-debugid-stackpulse", version = "=0.1.1", path = "../samply-debugid" }
+samply-symbols = { package = "samply-symbols-stackpulse", version = "=0.1.1", path = "../samply-symbols" }
 thiserror = "2"
 serde = "1.0.204"
 serde_derive = "1.0.188"

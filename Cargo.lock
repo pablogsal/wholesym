@@ -1339,7 +1339,7 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
 name = "samply-api-stackpulse"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "assert-json-diff",
@@ -1358,7 +1358,7 @@ dependencies = [
 
 [[package]]
 name = "samply-debugid-stackpulse"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "debugid",
  "uuid",
@@ -1366,7 +1366,7 @@ dependencies = [
 
 [[package]]
 name = "samply-object-stackpulse"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "debugid",
  "object",
@@ -1376,7 +1376,7 @@ dependencies = [
 
 [[package]]
 name = "samply-symbols-stackpulse"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "addr2line",
  "anyhow",
@@ -1954,7 +1954,7 @@ dependencies = [
 
 [[package]]
 name = "wholesym-stackpulse"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytes",
  "core-foundation",

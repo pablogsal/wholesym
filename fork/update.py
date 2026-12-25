@@ -6,7 +6,7 @@ import re
 import subprocess
 import tomllib
 
-from prepare import CRATES, ROOT, git, prepare
+from prepare import CRATES, ROOT, check_source, git, prepare
 
 
 def run(*args, check=True):
@@ -39,8 +39,7 @@ def main():
         parser.error(
             "the new upstream revision must descend from the current upstream revision"
         )
-    # Keep source edits out of this packaging-only fork.
-    run("git", "diff", "--exit-code", config["upstream"], "--", "*.rs")
+    check_source(config)
     run("git", "switch", "-c", f"sync/{args.version}-{revision[:12]}")
     result = run("git", "merge", "--no-commit", "--no-ff", revision, check=False)
     if result.returncode:
@@ -70,6 +69,10 @@ def main():
     config_text = config_text.replace(
         f'version = "{config["version"]}"', f'version = "{args.version}"'
     )
+    if "backport" in config:
+        # An upstream sync must restore source parity before retiring the backport.
+        run("git", "diff", "--exit-code", revision, "--", "*.rs")
+        config_text = config_text.replace(f'backport = "{config["backport"]}"\n', "")
     config_path.write_text(config_text)
     prepare()
     run("cargo", "check", "--workspace", "--all-features")
