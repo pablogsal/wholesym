@@ -1,10 +1,12 @@
 # Wholesym fork maintenance
 
 This repository publishes five symbol libraries from `mstange/samply`.
-The library names and APIs remain unchanged.
+The library names remain unchanged.
 The Rust source must match the pinned upstream revision or the exact backport
 commit in `fork/config.toml`. Version 0.1.1 includes the ELF PLT fix from
 [mstange/samply#912](https://github.com/mstange/samply/pull/912).
+Version 0.2.0 retains the PLT fix and backports [object 0.40 support](https://github.com/mstange/samply/commit/fd99e04443f3fa8724bf6e4b93b04368e7841f53).
+The Mach-O CPU fields on `FatArchiveMember` now use `CpuType` and `CpuSubtype`.
 The registry names use the `-stackpulse` suffix.
 The repository retains the upstream history and fixtures.
 
@@ -24,7 +26,7 @@ The manifests identify the metadata changes.
 
 ```toml
 [dependencies]
-wholesym = { package = "wholesym-stackpulse", version = "0.1.1", features = ["api"] }
+wholesym = { package = "wholesym-stackpulse", version = "0.2.0", features = ["api"] }
 ```
 
 This alias keeps Rust imports such as `use wholesym::SymbolManager` unchanged.
