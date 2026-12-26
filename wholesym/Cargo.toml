@@ -1,10 +1,10 @@
 # Modified for the Stackpulse fork: package metadata and dependency aliases.
 [package]
 name = "wholesym-stackpulse"
-version = "0.1.1"
+version = "0.2.0"
 authors = ["Markus Stange <mstange.moz@gmail.com>"]
 edition = "2021"
-rust-version = "1.75" # needed by fs4
+rust-version = "1.88"
 description = "A complete solution for fetching symbol files and resolving code addresses to symbols and debuginfo. (Stackpulse fork)"
 readme = "README.md"
 homepage = "https://github.com/pablogsal/wholesym"
@@ -19,9 +19,9 @@ api = ["samply-api", "serde"]
 
 [dependencies]
 debugid = "0.8.0"
-samply-api = { package = "samply-api-stackpulse", version = "=0.1.1", path = "../samply-api", features = ["send_futures"], optional = true }
-samply-debugid = { package = "samply-debugid-stackpulse", version = "=0.1.1", path = "../samply-debugid" }
-samply-symbols = { package = "samply-symbols-stackpulse", version = "=0.1.1", path = "../samply-symbols", features = ["send_futures"] }
+samply-api = { package = "samply-api-stackpulse", version = "=0.2.0", path = "../samply-api", features = ["send_futures"], optional = true }
+samply-debugid = { package = "samply-debugid-stackpulse", version = "=0.2.0", path = "../samply-debugid" }
+samply-symbols = { package = "samply-symbols-stackpulse", version = "=0.2.0", path = "../samply-symbols", features = ["send_futures"] }
 serde = { version = "1", optional = true }
 # symsrv = { path = "../../symsrv" }
 symsrv = "0.5.2"

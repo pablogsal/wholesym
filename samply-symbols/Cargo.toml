@@ -1,11 +1,11 @@
 # Modified for the Stackpulse fork: package metadata and dependency aliases.
 [package]
 name = "samply-symbols-stackpulse"
-version = "0.1.1"
+version = "0.2.0"
 authors = ["Markus Stange <mstange.moz@gmail.com>"]
 license = "MIT OR Apache-2.0"
 edition = "2021"
-rust-version = "1.70" # needed by linux-perf-data -> prost-derive
+rust-version = "1.88"
 description = "Symbolication utilities for the Firefox profiler. (Stackpulse fork)"
 repository = "https://github.com/pablogsal/wholesym"
 readme = "README.md"
@@ -29,7 +29,7 @@ version = "0.33"
 [dependencies.object]
 default-features = false
 features = ["std", "read_core", "archive", "elf", "macho", "pe", "unaligned", "compression"]
-version = "0.39"
+version = "0.40"
 
 [dependencies]
 #pdb-addr2line = { path = "../../pdb-addr2line" }
@@ -50,8 +50,8 @@ srcsrv = "0.2.2"
 lzma-rs = "0.3"
 macho-unwind-info = "0.5.0"
 debugid = "0.8.0"
-samply-debugid = { package = "samply-debugid-stackpulse", version = "=0.1.1", path = "../samply-debugid" }
-samply-object = { package = "samply-object-stackpulse", version = "=0.1.1", path = "../samply-object" }
+samply-debugid = { package = "samply-debugid-stackpulse", version = "=0.2.0", path = "../samply-debugid" }
+samply-object = { package = "samply-object-stackpulse", version = "=0.2.0", path = "../samply-object" }
 flate2 = "1"
 yoke = "0.8"
 yoke-derive = "0.8"

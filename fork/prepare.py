@@ -26,15 +26,15 @@ def upstream_file(revision, path):
     return git("show", f"{revision}:{path}")
 
 
-def set_package_value(manifest, key, value):
-    section = re.search(r"(?ms)^\[package\]\n.*?(?=^\[|\Z)", manifest)
+def set_manifest_value(manifest, key, value, table="package"):
+    section = re.search(rf"(?ms)^\[{re.escape(table)}\]\n.*?(?=^\[|\Z)", manifest)
     if section is None:
-        raise ValueError("upstream manifest has no package section")
+        raise ValueError(f"upstream manifest has no {table} section")
     updated, count = re.subn(
         rf"(?m)^{re.escape(key)} = .*?$", f"{key} = {json.dumps(value)}", section[0]
     )
     if count != 1:
-        raise ValueError(f"expected one package {key}, found {count}")
+        raise ValueError(f"expected one {table} {key}, found {count}")
     return manifest[: section.start()] + updated + manifest[section.end() :]
 
 
@@ -74,16 +74,29 @@ def generated_files(config):
     for crate in CRATES:
         original = upstream_file(revision, f"{crate}/Cargo.toml")
         metadata = tomllib.loads(original)
-        manifest = set_package_value(original, "name", f"{crate}-stackpulse")
-        manifest = set_package_value(manifest, "version", version)
-        manifest = set_package_value(manifest, "repository", repository)
-        manifest = set_package_value(
+        manifest = set_manifest_value(original, "name", f"{crate}-stackpulse")
+        manifest = set_manifest_value(manifest, "version", version)
+        manifest = set_manifest_value(manifest, "repository", repository)
+        manifest = set_manifest_value(
             manifest,
             "description",
             metadata["package"]["description"] + " (Stackpulse fork)",
         )
+        # The object 0.40 backport also needs a newer Rust toolchain.
+        if "backport" in config:
+            if "rust-version" in metadata["package"]:
+                manifest = set_manifest_value(manifest, "rust-version", "1.88")
+            if crate in ("samply-object", "samply-symbols"):
+                manifest = set_manifest_value(
+                    manifest, "version", "0.40", "dependencies.object"
+                )
+            if crate == "samply-object":
+                # FileFlags::Elf needs the elf feature even in a standalone build.
+                manifest = set_manifest_value(
+                    manifest, "features", ["read_core", "elf"], "dependencies.object"
+                )
         if "homepage" in metadata["package"]:
-            manifest = set_package_value(manifest, "homepage", repository)
+            manifest = set_manifest_value(manifest, "homepage", repository)
         for dependency in CRATES:
             pattern = rf"(?m)^({re.escape(dependency)}\s*=\s*\{{)([^\n]+)(\}})\s*$"
 

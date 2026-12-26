@@ -1,11 +1,11 @@
 # Modified for the Stackpulse fork: package metadata and dependency aliases.
 [package]
 name = "samply-api-stackpulse"
-version = "0.1.1"
+version = "0.2.0"
 authors = ["Markus Stange <mstange.moz@gmail.com>"]
 license = "MIT OR Apache-2.0"
 edition = "2021"
-rust-version = "1.70" # needed by samply-symbols -> linux-perf-data -> prost-derive
+rust-version = "1.88"
 description = "JSON API for querying symbol information, uses samply-symbols. (Stackpulse fork)"
 repository = "https://github.com/pablogsal/wholesym"
 readme = "README.md"
@@ -15,8 +15,8 @@ default = []
 send_futures = ["samply-symbols/send_futures"]
 
 [dependencies]
-samply-debugid = { package = "samply-debugid-stackpulse", version = "=0.1.1", path = "../samply-debugid" }
-samply-symbols = { package = "samply-symbols-stackpulse", version = "=0.1.1", path = "../samply-symbols" }
+samply-debugid = { package = "samply-debugid-stackpulse", version = "=0.2.0", path = "../samply-debugid" }
+samply-symbols = { package = "samply-symbols-stackpulse", version = "=0.2.0", path = "../samply-symbols" }
 thiserror = "2"
 serde = "1.0.204"
 serde_derive = "1.0.188"
