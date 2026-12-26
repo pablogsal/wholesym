@@ -36,7 +36,7 @@ enum FullSymbolListEntry<'a, Symbol> {
     /// A synthesized symbol for the entry point of the object.
     SynthesizedEntryPoint,
     Symbol(Symbol),
-    Export(object::Export<'a>),
+    Export(Cow<'a, [u8]>),
     PltStub(String),
     EndAddress,
 }
@@ -52,7 +52,7 @@ impl<'a, Symbol: object::ObjectSymbol<'a>> std::fmt::Debug for FullSymbolListEnt
                 .finish(),
             Self::Export(arg0) => f
                 .debug_tuple("Export")
-                .field(&std::str::from_utf8(arg0.name()).unwrap())
+                .field(&std::str::from_utf8(arg0).unwrap())
                 .finish(),
             Self::PltStub(arg0) => f.debug_tuple("PltStub").field(arg0).finish(),
             Self::EndAddress => write!(f, "EndAddress"),
@@ -69,7 +69,7 @@ impl<'a, Symbol: object::ObjectSymbol<'a>> FullSymbolListEntry<'a, Symbol> {
             FullSymbolListEntry::Symbol(symbol) => {
                 String::from_utf8_lossy(symbol.name_bytes().ok()?)
             }
-            FullSymbolListEntry::Export(export) => String::from_utf8_lossy(export.name()),
+            FullSymbolListEntry::Export(name) => String::from_utf8_lossy(name),
             FullSymbolListEntry::PltStub(name) => Cow::Borrowed(name.as_str()),
         };
         Some(name)
@@ -236,8 +236,8 @@ impl<'a, Symbol: object::ObjectSymbol<'a> + 'a> SymbolList<'a, Symbol> {
 
                 // Match sections in debug files which correspond to executable sections in the original binary.
                 // "SectionKind::EmptyButUsedToBeText"
-                (SectionKind::UninitializedData, SectionFlags::Elf { sh_flags })
-                    if sh_flags & u64::from(object::elf::SHF_EXECINSTR) != 0 =>
+                (SectionKind::UninitializedData, SectionFlags::Elf { sh_flags, .. })
+                    if sh_flags.contains(object::elf::SHF_EXECINSTR) =>
                 {
                     Some(section.index())
                 }
@@ -299,12 +299,18 @@ impl<'a, Symbol: object::ObjectSymbol<'a> + 'a> SymbolList<'a, Symbol> {
 
         // 3. Exports (only used by exe / dll objects)
         if let Ok(exports) = object_file.exports() {
-            for export in exports {
-                entries.push((
-                    (export.address() - base_address) as u32,
-                    FullSymbolListEntry::Export(export),
-                ));
-            }
+            entries.extend(exports.map_while(Result::ok).filter_map(|export| {
+                let object::ExportTarget::Address { address } = export.target() else {
+                    return None;
+                };
+                let object::NameOrOrdinal::Name(name) = export.into_name() else {
+                    return None;
+                };
+                Some((
+                    relative_address_u32(address, base_address)?,
+                    FullSymbolListEntry::Export(name),
+                ))
+            }));
         }
 
         // 4. Placeholder symbols based on function start addresses
@@ -973,9 +979,9 @@ mod tests {
         // Replace the second .rela.plt entry's r_info. A TLS descriptor names
         // a variable, while an IRELATIVE relocation has no symbol at all.
         let info = u64::from_le_bytes(bytes[0x590..0x598].try_into().unwrap());
-        assert_eq!(info as u32, R_X86_64_JUMP_SLOT);
-        let tls = (info & !0xffff_ffff) | u64::from(R_X86_64_TLSDESC);
-        for replacement in [tls, u64::from(R_X86_64_IRELATIVE)] {
+        assert_eq!(info as u32, R_X86_64_JUMP_SLOT.0);
+        let tls = (info & !0xffff_ffff) | u64::from(R_X86_64_TLSDESC.0);
+        for replacement in [tls, u64::from(R_X86_64_IRELATIVE.0)] {
             bytes[0x590..0x598].copy_from_slice(&replacement.to_le_bytes());
             let file = object::File::parse(bytes.as_slice()).unwrap();
             let list = SymbolList::new(&file, 0, None, None);
